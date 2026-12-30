@@ -23,6 +23,7 @@ namespace BananaMenu
         private float _nextPlayerSnapshotTime;
         private float _nextClockUpdateTime;
         private string _clockText = "--:--:--";
+        private bool _loggedGuiVisible;
         private Rect _window = new Rect(24f, 90f, 520f, 440f);
 
         private void Awake()
@@ -46,6 +47,7 @@ namespace BananaMenu
             if (Input.GetKeyDown(KeyCode.F8) || Input.GetKeyDown(KeyCode.H))
             {
                 _visible = !_visible;
+                Logger.LogInfo("Menu hotkey detected. Visible=" + _visible);
                 if (!_visible) SaveSettings();
             }
             if (_performance != null) _performance.Tick();
@@ -65,9 +67,22 @@ namespace BananaMenu
         private void OnGUI()
         {
             if (!_visible) return;
-            _window = GUI.Window(871204, _window, DrawWindow, "BANANA MENU  |  private session tools");
-            _savedX.Value = _window.x;
-            _savedY.Value = _window.y;
+            if (!_loggedGuiVisible)
+            {
+                Logger.LogInfo("Menu GUI drawing started.");
+                _loggedGuiVisible = true;
+            }
+            try
+            {
+                _window = GUI.Window(871204, _window, DrawWindow, "BANANA MENU  |  private session tools");
+                _savedX.Value = _window.x;
+                _savedY.Value = _window.y;
+            }
+            catch (System.Exception exception)
+            {
+                Logger.LogError("Menu GUI failed: " + exception);
+                _visible = false;
+            }
         }
 
         private void DrawWindow(int id)
