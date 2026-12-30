@@ -33,7 +33,7 @@ namespace BananaMenu
             _savedY = Config.Bind("Window", "Y", 90f, "Saved vertical position of the menu.");
             _window.x = _savedX.Value;
             _window.y = _savedY.Value;
-            Logger.LogInfo("Banana Menu loaded. Press F8 to open or close it.");
+            Logger.LogInfo("Banana Menu loaded. Press F8 or H to open or close the menu.");
         }
 
         private void Start()
@@ -43,7 +43,7 @@ namespace BananaMenu
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.F8))
+            if (Input.GetKeyDown(KeyCode.F8) || Input.GetKeyDown(KeyCode.H))
             {
                 _visible = !_visible;
                 if (!_visible) SaveSettings();

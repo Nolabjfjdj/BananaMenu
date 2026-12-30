@@ -1,6 +1,6 @@
 # Banana Menu
 
-Menu BepInEx 5 pour Gorilla Tag Steam. **F8** ouvre ou masque le panneau; **Close** le ferme. Avec WalkSimulator, **Échap** reste disponible pour déverrouiller la souris et cliquer les contrôles.
+Menu BepInEx 5 pour Gorilla Tag Steam. **F8** ou **H** ouvre ou masque le panneau; **Close** le ferme. Avec WalkSimulator, **Échap** reste disponible pour déverrouiller la souris et cliquer les contrôles.
 
 L’onglet Session affiche en direct l’état de connexion, la salle, le mode et le nombre de joueurs. L’onglet Moderation est actif uniquement en salle privée avec le rôle master. En mode Infection, il propose Tag All avec confirmation et un Tag Gun PC (viseur central + clic gauche, panneau masqué). La liste des joueurs propose Kick avec confirmation. L’onglet Display propose l’horloge locale, un espacement compact, la remise à zéro de la position du panneau et la sauvegarde des réglages. L’onglet Performance mesure le FPS et le temps de frame, et propose un profil PC réversible qui réduit le coût des ombres, de l’anti-aliasing et du LOD.
 
