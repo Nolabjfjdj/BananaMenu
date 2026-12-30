@@ -12,13 +12,18 @@ namespace BananaMenu
         private ConfigEntry<bool> _compactUi;
         private ConfigEntry<float> _savedX;
         private ConfigEntry<float> _savedY;
+        private PerformanceOptimizer _performance;
         private bool _visible;
         private int _page;
         private bool _tagGunEnabled;
         private bool _confirmTagAll;
         private int _confirmKickActor = -1;
         private Vector2 _playerScroll;
-        private Rect _window = new Rect(24f, 90f, 390f, 400f);
+        private NetPlayer[] _playerSnapshot = new NetPlayer[0];
+        private float _nextPlayerSnapshotTime;
+        private float _nextClockUpdateTime;
+        private string _clockText = "--:--:--";
+        private Rect _window = new Rect(24f, 90f, 520f, 440f);
 
         private void Awake()
         {
@@ -31,6 +36,11 @@ namespace BananaMenu
             Logger.LogInfo("Banana Menu loaded. Press F8 to open or close it.");
         }
 
+        private void Start()
+        {
+            _performance = new PerformanceOptimizer(Config);
+        }
+
         private void Update()
         {
             if (Input.GetKeyDown(KeyCode.F8))
@@ -38,7 +48,18 @@ namespace BananaMenu
                 _visible = !_visible;
                 if (!_visible) SaveSettings();
             }
+            if (_performance != null) _performance.Tick();
+            if (_visible && _showClock.Value && Time.unscaledTime >= _nextClockUpdateTime)
+            {
+                _clockText = System.DateTime.Now.ToString("HH:mm:ss");
+                _nextClockUpdateTime = Time.unscaledTime + 1f;
+            }
             UpdateTagGun();
+        }
+
+        private void OnDestroy()
+        {
+            if (_performance != null) _performance.RestoreOnShutdown();
         }
 
         private void OnGUI()
@@ -55,7 +76,8 @@ namespace BananaMenu
             if (GUILayout.Toggle(_page == 0, "Session", GUI.skin.button)) _page = 0;
             if (GUILayout.Toggle(_page == 1, "Moderation", GUI.skin.button)) _page = 1;
             if (GUILayout.Toggle(_page == 2, "Display", GUI.skin.button)) _page = 2;
-            if (GUILayout.Toggle(_page == 3, "About", GUI.skin.button)) _page = 3;
+            if (GUILayout.Toggle(_page == 3, "Performance", GUI.skin.button)) _page = 3;
+            if (GUILayout.Toggle(_page == 4, "About", GUI.skin.button)) _page = 4;
             if (GUILayout.Button("Close", GUILayout.Width(55f)))
             {
                 _visible = false;
@@ -80,16 +102,20 @@ namespace BananaMenu
             {
                 _showClock.Value = GUILayout.Toggle(_showClock.Value, "Show local clock");
                 _compactUi.Value = GUILayout.Toggle(_compactUi.Value, "Compact layout");
-                if (_showClock.Value) GUILayout.Label("Local time: " + System.DateTime.Now.ToString("HH:mm:ss"));
+                if (_showClock.Value) GUILayout.Label("Local time: " + _clockText);
                 GUILayout.Space(_compactUi.Value ? 2f : 8f);
                 if (GUILayout.Button("Reset panel position"))
                 {
                     _window.x = 24f;
                     _window.y = 90f;
-                    _window.width = 390f;
-                    _window.height = 400f;
+                    _window.width = 520f;
+                    _window.height = 440f;
                 }
                 if (GUILayout.Button("Save settings")) SaveSettings();
+            }
+            else if (_page == 3)
+            {
+                DrawPerformance();
             }
             else
             {
@@ -123,7 +149,7 @@ namespace BananaMenu
             GUILayout.Label("Room: " + (session.InRoom ? (session.RoomName ?? "(unnamed)") : "Not in a room"));
             GUILayout.Label("Mode: " + (string.IsNullOrEmpty(session.GameModeString) ? "-" : session.GameModeString));
             GUILayout.Label("Room type: " + (session.SessionIsPrivate ? "Private" : "Public / not private"));
-            GUILayout.Label("Players: " + (session.NetPlayerCache == null ? 0 : session.NetPlayerCache.Count));
+            GUILayout.Label("Players: " + (session.AllNetPlayers == null ? 0 : session.AllNetPlayers.Length));
         }
 
         private void DrawModeration()
@@ -170,7 +196,7 @@ namespace BananaMenu
             GUILayout.Space(6f);
             GUILayout.Label("Players");
             _playerScroll = GUILayout.BeginScrollView(_playerScroll, GUILayout.Height(125f));
-            NetPlayer[] players = session.AllNetPlayers;
+            NetPlayer[] players = GetPlayerSnapshot(session);
             if (players != null)
             {
                 foreach (NetPlayer player in players)
@@ -209,7 +235,7 @@ namespace BananaMenu
 
         private void UpdateTagGun()
         {
-            if (!_tagGunEnabled) return;
+            if (!_tagGunEnabled || _visible || !Input.GetMouseButtonDown(0)) return;
             NetworkSystem session;
             GorillaTagManager tagManager;
             if (!TryGetPrivateHost(out session, out tagManager) || !IsInfectionMode(tagManager))
@@ -217,8 +243,6 @@ namespace BananaMenu
                 _tagGunEnabled = false;
                 return;
             }
-            if (_visible || !Input.GetMouseButtonDown(0)) return;
-
             Camera aimCamera = Camera.main;
             if (aimCamera == null) return;
             RaycastHit hit;
@@ -267,6 +291,39 @@ namespace BananaMenu
             foreach (NetPlayer player in players)
                 if (player != null && !player.IsNull && !player.IsLocal && player.ActorNumber == actorNumber) return player;
             return null;
+        }
+
+        private NetPlayer[] GetPlayerSnapshot(NetworkSystem session)
+        {
+            if (Time.unscaledTime >= _nextPlayerSnapshotTime)
+            {
+                NetPlayer[] current = session.AllNetPlayers;
+                _playerSnapshot = current ?? new NetPlayer[0];
+                _nextPlayerSnapshotTime = Time.unscaledTime + 0.5f;
+            }
+            return _playerSnapshot;
+        }
+
+        private void DrawPerformance()
+        {
+            if (_performance == null)
+            {
+                GUILayout.Label("Performance monitor is starting...");
+                return;
+            }
+
+            GUILayout.Label("Live performance");
+            GUILayout.Label("FPS: " + (_performance.FramesPerSecond > 0 ? _performance.FramesPerSecond.ToString() : "measuring..."));
+            GUILayout.Label("Frame time: " + (_performance.FrameTimeMilliseconds > 0f ? _performance.FrameTimeMilliseconds.ToString("0.0") + " ms" : "measuring..."));
+            GUILayout.Space(6f);
+            bool enabled = GUILayout.Toggle(_performance.Enabled, "Enable PC performance profile");
+            if (enabled != _performance.Enabled)
+            {
+                _performance.SetEnabled(enabled);
+                Config.Save();
+            }
+            GUILayout.Label("Profile lowers shadows, anti-aliasing and LOD cost; it restores the prior values when disabled.");
+            GUILayout.Label("Turn it off before using VR.");
         }
     }
 }
