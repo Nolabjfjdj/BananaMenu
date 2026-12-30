@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>BananaMenu</AssemblyName>
+    <RootNamespace>BananaMenu</RootNamespace>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Users\WIN11\AppData\Local\Steam\steamapps\common\Gorilla Tag</GameDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BepInEx"><HintPath>$(GameDir)\BepInEx\core\BepInEx.dll</HintPath></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(GameDir)\Gorilla Tag_Data\Managed\Assembly-CSharp.dll</HintPath></Reference>
+    <Reference Include="PhotonUnityNetworking"><HintPath>$(GameDir)\Gorilla Tag_Data\Managed\PhotonUnityNetworking.dll</HintPath></Reference>
+    <Reference Include="PhotonRealtime"><HintPath>$(GameDir)\Gorilla Tag_Data\Managed\PhotonRealtime.dll</HintPath></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(GameDir)\Gorilla Tag_Data\Managed\UnityEngine.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameDir)\Gorilla Tag_Data\Managed\UnityEngine.CoreModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(GameDir)\Gorilla Tag_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>
