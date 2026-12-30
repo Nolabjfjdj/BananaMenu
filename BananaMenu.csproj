@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>7.3</LangVersion>
     <AssemblyName>BananaMenu</AssemblyName>
     <RootNamespace>BananaMenu</RootNamespace>
@@ -13,6 +13,8 @@
     <Reference Include="PhotonRealtime"><HintPath>$(GameDir)\Gorilla Tag_Data\Managed\PhotonRealtime.dll</HintPath></Reference>
     <Reference Include="UnityEngine"><HintPath>$(GameDir)\Gorilla Tag_Data\Managed\UnityEngine.dll</HintPath></Reference>
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameDir)\Gorilla Tag_Data\Managed\UnityEngine.CoreModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(GameDir)\Gorilla Tag_Data\Managed\UnityEngine.InputLegacyModule.dll</HintPath></Reference>
     <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(GameDir)\Gorilla Tag_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(GameDir)\Gorilla Tag_Data\Managed\UnityEngine.PhysicsModule.dll</HintPath></Reference>
   </ItemGroup>
 </Project>

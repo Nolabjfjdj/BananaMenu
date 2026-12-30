@@ -20,7 +20,7 @@ Si le jeu est ailleurs :
 dotnet build -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\Gorilla Tag"
 ```
 
-Après compilation, `bin/Release/netstandard2.0/BananaMenu.dll` peut être copié dans `Gorilla Tag/BepInEx/plugins`. Le projet ne modifie pas les fichiers du jeu. Les commandes de tag et de kick n’apparaissent que pour le master d’une salle privée.
+Après compilation, `bin/Release/netstandard2.1/BananaMenu.dll` peut être copié dans `Gorilla Tag/BepInEx/plugins`. Le projet ne modifie pas les fichiers du jeu. Les commandes de tag et de kick n’apparaissent que pour le master d’une salle privée.
 
 ## Compilation GitHub Actions
 

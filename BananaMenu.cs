@@ -250,7 +250,7 @@ namespace BananaMenu
             if (!Physics.Raycast(ray, out hit, 100f)) return;
             VRRig rig = hit.collider.GetComponentInParent<VRRig>();
             if (rig == null) return;
-            NetPlayer target = rig.OwningNetPlayer;
+            NetPlayer target = rig.Creator;
             if (target == null || target.IsNull || target.IsLocal || tagManager.IsInfected(target)) return;
             tagManager.AddInfectedPlayer(target, true);
         }
